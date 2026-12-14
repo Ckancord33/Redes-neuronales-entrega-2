@@ -1,0 +1,1005 @@
+% =====================================================================
+%  PRESENTACIÓN ENTREGA 2 · Redes Neuronales (2026-2)
+%  Compilador: pdfLaTeX (el predeterminado de Overleaf)
+%
+%  CÓMO USARLA
+%  1) Pega este archivo como main.tex en Overleaf.
+%  2) Crea una carpeta  figs/  y sube allí tus gráficas con ESTOS nombres:
+%       hist-longitud.png      tsne-glove.png
+%       rnn-curvas.png
+%       lstm-curvas.png        gru-curvas.png
+%       lstm-confusion.png     gru-confusion.png
+%       distilbert-curvas.png  roberta-curvas.png
+%       distilbert-confusion.png  roberta-confusion.png
+%       comparacion-recurrentes.png   demo.png
+%     Mientras un archivo no exista, se muestra un recuadro punteado.
+%     Cuando lo subas, el recuadro se reemplaza solo por la imagen.
+%  3) Los pendientes salen en rojo: [--] = valor (macro \pend) y
+%     [POR COMPLETAR] = texto (macro \falta). Búscalos con Ctrl+F.
+% =====================================================================
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+
+% ---------- Paquetes y tipografía ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[default]{lato}          % Lato: sans-serif suave y amigable
+\usepackage{amsmath}
+\usepackage{booktabs,array,tabularx,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,babel}
+\usepackage{tcolorbox}
+
+% ---------- Colores ----------
+\definecolor{main}{HTML}{2B5C8A}    % azul principal
+\definecolor{accent}{HTML}{E8734A}  % coral de acento
+\definecolor{soft}{HTML}{EAF1F8}    % fondo suave
+\definecolor{good}{HTML}{3C9D6E}    % verde
+\definecolor{negc}{HTML}{C8553D}
+\definecolor{neuc}{HTML}{8D99AE}
+\definecolor{posc}{HTML}{4CA37A}
+\definecolor{todo}{HTML}{C0392B}    % rojo para pendientes
+
+% ---------- Estilo Beamer ----------
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=1.2cm,text margin right=1.2cm}
+\setbeamercolor{normal text}{fg=black!85}
+\setbeamercolor{structure}{fg=main}
+\setbeamercolor{frametitle}{fg=main}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{itemize item}[circle]
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamertemplate{enumerate items}[circle]
+\setbeamercolor{item projected}{fg=white,bg=accent}
+\setbeamertemplate{itemize/enumerate body begin}{\setlength{\itemsep}{5pt}}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=main,fg=white}
+\setbeamercolor{block body}{bg=soft,fg=black!85}
+
+% ---------- Márgenes verticales ----------
+\newlength{\frametopmargin}
+\setlength{\frametopmargin}{0.6cm}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{\frametopmargin}
+  \begin{beamercolorbox}[wd=\textwidth,left]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle\par
+    \vskip-5pt
+    \hbox{\color{accent}\rule{1.3cm}{2pt}}
+  \end{beamercolorbox}
+  \vskip0.2cm
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.5ex,leftskip=1.2cm,rightskip=1.2cm]{footline}
+    \scriptsize\color{black!50}Universidad del Valle · Redes Neuronales · Entrega 2\hfill\insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}}\vskip4pt}
+
+% ---------- Diapositiva de sección ----------
+\AtBeginSection[]{%
+  \begingroup
+  \setbeamercolor{background canvas}{bg=main}
+  \begin{frame}[plain]
+    \vfill
+    {\color{accent}\fontsize{40}{44}\selectfont\bfseries \insertsectionnumber}\par
+    \vskip4pt
+    {\color{white}\Huge\bfseries \insertsectionhead}\par
+    \vfill
+  \end{frame}
+  \endgroup}
+
+% ---------- Macros auxiliares ----------
+\renewcommand{\arraystretch}{1.3}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\pend}{\textcolor{todo}{\textbf{[--]}}}                 % valor pendiente
+\newcommand{\falta}[1]{\textcolor{todo}{\textbf{[#1]}}}              % texto pendiente
+\newcommand{\code}[1]{\textbf{\color{main}#1}}                       % nombre técnico
+\newcommand{\figcap}[1]{\par\vspace{3pt}{\centering\footnotesize\color{black!65}#1\par}}
+
+% Tarjeta con valor grande + etiqueta
+\newcommand{\statcard}[2]{%
+  \begin{tcolorbox}[colback=soft,colframe=soft,arc=6pt,boxrule=0pt,halign=center,
+                    left=3pt,right=3pt,top=5pt,bottom=5pt]
+    {\Large\bfseries\color{main}#1}\\[1pt]{\footnotesize\color{black!70}#2}
+  \end{tcolorbox}}
+
+% Tarjeta compacta (una línea de valor + una de etiqueta)
+\newcommand{\minicard}[2]{%
+  \begin{tcolorbox}[colback=soft,colframe=soft,arc=5pt,boxrule=0pt,halign=center,
+                    left=2pt,right=2pt,top=2pt,bottom=2pt]
+    {\large\bfseries\color{main}#1}\\[0pt]{\scriptsize\color{black!70}#2}
+  \end{tcolorbox}}
+
+% Espacio para gráfica: [alto]{archivo en figs/}{descripción}
+\newcommand{\figslot}[3][4.6cm]{%
+  \IfFileExists{figs/#2}{%
+    \begin{center}\includegraphics[width=\linewidth,height=#1,keepaspectratio]{figs/#2}\end{center}}{%
+    \begin{tikzpicture}
+      \node[draw=accent,dash pattern=on 5pt off 3pt,line width=1pt,rounded corners=6pt,
+            fill=accent!6,minimum width=\linewidth-2pt,minimum height=#1,
+            text width=\linewidth-1.5cm,align=center,inner sep=0pt]
+        {{\color{accent}\bfseries Espacio para gráfica}\\[3pt]{\footnotesize\color{black!70}#3}\\[3pt]{\scriptsize\color{black!55}\detokenize{figs/#2}}};
+    \end{tikzpicture}}}
+
+% Estilos TikZ
+\tikzset{
+  box/.style={rounded corners=5pt,draw=main!50,fill=soft,minimum height=1.9cm,
+              minimum width=2.3cm,text width=2.15cm,align=center,inner sep=2pt,font=\footnotesize},
+  hot/.style={box,fill=accent!15,draw=accent},
+  pbox/.style={rounded corners=6pt,draw=main!40,fill=soft,minimum height=2.6cm,
+               minimum width=2.95cm,text width=2.8cm,align=center,inner sep=3pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,color=main}
+}
+
+% Diagrama de arquitectura recurrente: {caja recurrente}{caja dropout}
+\newcommand{\archdiagram}[2]{%
+  \begin{tikzpicture}[node distance=0.28cm]
+    \node[box] (n1) {\textbf{Entrada}\\ 17 índices};
+    \node[box,right=of n1] (n2) {\textbf{Embedding}\\ GloVe 100d\\ congelado};
+    \node[hot,right=of n2] (n3) {#1};
+    \node[box,right=of n3] (n4) {#2};
+    \node[box,right=of n4] (n5) {\textbf{Dense}\\ 3 clases\\ softmax};
+    \foreach \a/\b in {n1/n2,n2/n3,n3/n4,n4/n5}{\draw[arr] (\a) -- (\b);}
+  \end{tikzpicture}}
+
+% Tabla de grid search (8 combinaciones, mismo orden del código)
+\newcommand{\gridtable}{%
+  {\small\renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}CCCCCCC@{}}
+    \rowcolor{soft}\textbf{lr} & \textbf{Batch} & \textbf{Épocas} & \textbf{Mejor época} &
+      \textbf{Val loss} & \textbf{Val acc.} & \textbf{Val F1} \\
+    $2\!\times\!10^{-5}$ & 16 & 2 & \pend & \pend & \pend & \pend \\
+    $2\!\times\!10^{-5}$ & 16 & 4 & \pend & \pend & \pend & \pend \\
+    $2\!\times\!10^{-5}$ & 32 & 2 & \pend & \pend & \pend & \pend \\
+    $2\!\times\!10^{-5}$ & 32 & 4 & \pend & \pend & \pend & \pend \\
+    $3\!\times\!10^{-5}$ & 16 & 2 & \pend & \pend & \pend & \pend \\
+    $3\!\times\!10^{-5}$ & 16 & 4 & \pend & \pend & \pend & \pend \\
+    $3\!\times\!10^{-5}$ & 32 & 2 & \pend & \pend & \pend & \pend \\
+    $3\!\times\!10^{-5}$ & 32 & 4 & \pend & \pend & \pend & \pend \\
+  \end{tabularx}}}
+
+\title{Clasificación de sentimiento en tweets de aerolíneas}
+\author{Juan Manuel Ampudia, Samuel Arenas Valencia, Nicolas David Cordoba}
+
+\begin{document}
+
+% =====================================================================
+%  PORTADA
+% =====================================================================
+\begingroup
+\setbeamercolor{background canvas}{bg=main}
+\begin{frame}[plain]
+  \color{white}
+  \vfill
+  {\Huge\bfseries Clasificación de sentimiento\\ en tweets de aerolíneas\par}
+  \vskip8pt
+  {\Large\color{white!85!main} Entrega 2: RNN, LSTM / GRU y Transformers\par}
+  \vskip14pt
+  {\color{accent}\rule{2cm}{2.5pt}}\par
+  \vskip10pt
+  {\normalsize Juan Manuel Ampudia · Samuel Arenas Valencia · Nicolas David Cordoba\par}
+  \vskip4pt
+  {\small Docente: Deisy Chaves Sánchez · Redes neuronales para datos secuenciales\par
+   Universidad del Valle · 2026-2\par}
+  \vfill
+\end{frame}
+\endgroup
+
+% =====================================================================
+%  RUTA
+% =====================================================================
+\begin{frame}{Ruta de la presentación}
+  \begin{enumerate}
+    \item Resumen de la Entrega 1
+    \item Representación de texto: embeddings
+    \item SimpleRNN
+    \item LSTM y GRU
+    \item Transformers: DistilBERT y RoBERTa
+    \item Comparación de modelos y conclusiones
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{¿Qué se mantiene y qué cambia?}
+  \begin{columns}[T]
+    \column{.47\textwidth}
+      \begin{block}{Se mantiene (Entrega 1)}
+        \begin{itemize}
+          \item Datos y limpieza
+          \item Tokenización
+          \item Preprocesamiento
+          \item Partición 70 / 15 / 15
+        \end{itemize}
+      \end{block}
+    \column{.47\textwidth}
+      \begin{block}{Nuevo (Entrega 2)}
+        \begin{itemize}
+          \item TF-IDF $\rightarrow$ embeddings GloVe
+          \item SimpleRNN
+          \item LSTM y GRU
+          \item DistilBERT y RoBERTa
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+%  1. RESUMEN ENTREGA 1
+% =====================================================================
+\section{Resumen de la Entrega 1}
+
+\begin{frame}{El problema}
+  \begin{columns}[T]
+    \column{.31\textwidth}\statcard{14\,640}{tweets originales}
+    \column{.31\textwidth}\statcard{3 clases}{negative · \\ neutral · positive}
+    \column{.31\textwidth}\statcard{Feb. 2015}{aerolíneas de EE. UU.}
+  \end{columns}
+  \vskip10pt
+  \begin{itemize}
+    \item Tarea: clasificar el \textbf{sentimiento} de un tweet
+    \item Fuente: Twitter US Airline Sentiment (Kaggle)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pipeline de limpieza}
+  \centering
+  \begin{tikzpicture}[node distance=0.45cm]
+    \node[pbox] (a) {\footnotesize Dataset original\\[4pt]{\LARGE\bfseries\color{main}14\,640}\\[2pt]\footnotesize filas · 15 columnas};
+    \node[pbox,right=of a] (b) {\footnotesize Selección de columnas\\[4pt]{\LARGE\bfseries\color{main}14\,640}\\[2pt]\footnotesize 3 columnas · 0 nulos};
+    \node[pbox,right=of b] (c) {\footnotesize Sin duplicados\\[4pt]{\LARGE\bfseries\color{main}14\,541}\\[2pt]\footnotesize\color{accent}\bfseries $-99$ filas};
+    \node[pbox,right=of c] (d) {\footnotesize Confianza $\geq$ 0.5\\[4pt]{\LARGE\bfseries\color{main}14\,305}\\[2pt]\footnotesize\color{accent}\bfseries $-236$ filas};
+    \foreach \a/\b in {a/b,b/c,c/d}{\draw[arr] (\a) -- (\b);}
+  \end{tikzpicture}
+  \vskip12pt
+  Se conserva el \textbf{97.7\,\%} de los tweets (335 eliminados)
+\end{frame}
+
+\begin{frame}{Distribución de clases (14\,305 tweets)}
+  \centering
+  \begin{tikzpicture}
+    \node[anchor=east,font=\small] at (0,0) {Negative};
+    \fill[negc,rounded corners=3pt] (0.2,-0.3) rectangle (7.7,0.3);
+    \node[anchor=west,font=\small\bfseries] at (7.9,0) {9\,051 (63.3\,\%)};
+    \node[anchor=east,font=\small] at (0,-1.1) {Neutral};
+    \fill[neuc,rounded corners=3pt] (0.2,-1.4) rectangle (2.674,-0.8);
+    \node[anchor=west,font=\small\bfseries] at (2.874,-1.1) {2\,986 (20.9\,\%)};
+    \node[anchor=east,font=\small] at (0,-2.2) {Positive};
+    \fill[posc,rounded corners=3pt] (0.2,-2.5) rectangle (2.079,-1.9);
+    \node[anchor=west,font=\small\bfseries] at (2.279,-2.2) {2\,268 (15.9\,\%)};
+  \end{tikzpicture}
+  \vskip12pt
+  Desbalance $\rightarrow$ \textbf{pesos de clase} en el entrenamiento
+\end{frame}
+
+\begin{frame}{Tokenización con TweetTokenizer}
+  \begin{tabularx}{\linewidth}{@{}l L@{}}
+    \rowcolor{soft}\textbf{Parámetro} & \textbf{Efecto} \\
+    \code{preserve\_case=False} & Todo a minúsculas \\
+    \code{strip\_handles=True} & Elimina las @menciones \\
+    \code{reduce\_len=True} & \textit{baaaad} $\rightarrow$ \textit{baad} \\
+  \end{tabularx}
+  \vskip10pt
+  \begin{itemize}
+    \item Tokenización a nivel de palabra
+    \item Conserva emoticones y emojis como tokens
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Ejemplo de tokenización}
+  \begin{block}{Tweet original}
+    \small @VirginAmerica it's really aggressive to blast obnoxious {\textquotedbl}entertainment{\textquotedbl} in your guests' faces \&amp; they have little recourse
+  \end{block}
+  \begin{block}{Tokens (19)}
+    \small it's | really | aggressive | to | blast | obnoxious | {\textquotedbl} | entertainment | {\textquotedbl} | in | your | guests | ' | faces | \& | they | have | little | recourse
+  \end{block}
+\end{frame}
+
+\begin{frame}{Preprocesamiento del texto}
+  \begin{enumerate}
+    \item Decodificar HTML; quitar URLs y menciones
+    \item Emojis $\rightarrow$ palabras (\code{demojize})
+    \item Minúsculas y contracciones expandidas
+    \item Solo letras: sin puntuación ni números
+    \item Stopwords fuera, pero se conservan \textbf{negaciones}, intensificadores y contrastes (\textit{not, never, very, but})
+    \item Lematización (\textit{delayed} $\rightarrow$ \textit{delay})
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Antes y después}
+  \begin{block}{Original}
+    \small it's really aggressive to blast obnoxious {\textquotedbl}entertainment{\textquotedbl} in your guests' faces \&amp; they have little recourse
+  \end{block}
+  \begin{block}{Procesado (RNN / GloVe)}
+    \small really aggressive blast obnoxious entertainment guest face little recourse
+  \end{block}
+  \begin{block}{Con emojis}
+    \small I [corazón] flying @VirginAmerica [carita] [pulgar] $\rightarrow$ red heart fly smile face thumb
+  \end{block}
+\end{frame}
+
+\begin{frame}{Dos versiones del texto}
+  \centering
+  \begin{tikzpicture}[node distance=0.9cm]
+    \node[hot,minimum width=3cm,text width=2.8cm] (t) {\textbf{Tweet limpio}\\ 14\,305 filas};
+    \node[box,minimum width=4.4cm,text width=4.2cm,right=1.4cm of t,yshift=1.2cm] (p) {\textbf{processed\_text}\\ preprocesamiento completo};
+    \node[box,minimum width=4.4cm,text width=4.2cm,right=1.4cm of t,yshift=-1.2cm] (r) {\textbf{text\_transformer}\\ limpieza mínima};
+    \node[box,minimum width=3.4cm,text width=3.2cm,right=1.0cm of p] (m1) {SimpleRNN\\ LSTM · GRU\\ (GloVe)};
+    \node[box,minimum width=3.4cm,text width=3.2cm,right=1.0cm of r] (m2) {DistilBERT\\ RoBERTa\\ (su tokenizador)};
+    \draw[arr] (t) -- (p); \draw[arr] (t) -- (r);
+    \draw[arr] (p) -- (m1); \draw[arr] (r) -- (m2);
+  \end{tikzpicture}
+  \vskip10pt
+  {\footnotesize 15 tweets quedan vacíos tras el preprocesamiento $\rightarrow$ se reemplazan por \code{[UNK]}}
+\end{frame}
+
+\begin{frame}{Partición de los datos}
+  \begin{tabularx}{\linewidth}{@{}l C C C C C@{}}
+    \rowcolor{soft}\textbf{Conjunto} & \textbf{\%} & \textbf{Muestras} & \textbf{Negative} & \textbf{Neutral} & \textbf{Positive} \\
+    Train & 70 & 10\,013 & 6\,335 & 2\,090 & 1\,588 \\
+    Validación & 15 & 2\,146 & 1\,358 & 448 & 340 \\
+    Test & 15 & 2\,146 & 1\,358 & 448 & 340 \\
+    \midrule
+    \textbf{Total} & 100 & \textbf{14\,305} & 9\,051 & 2\,986 & 2\,268 \\
+  \end{tabularx}
+  \vskip12pt
+  \begin{itemize}
+    \item División \textbf{estratificada}, semilla 42
+    \item Mismas particiones que en la Entrega 1
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pesos de entrenamiento}
+  \begin{columns}[T]
+    \column{.31\textwidth}\statcard{0.53}{peso \textit{negative}}
+    \column{.31\textwidth}\statcard{1.60}{peso \textit{neutral}}
+    \column{.31\textwidth}\statcard{2.10}{peso \textit{positive}}
+  \end{columns}
+  \vskip10pt
+  \begin{center}
+    peso por muestra \;=\; peso de clase \;$\times$\; confianza de la anotación
+  \end{center}
+\end{frame}
+
+% =====================================================================
+%  2. EMBEDDINGS
+% =====================================================================
+\section{Representación de texto: embeddings}
+
+\begin{frame}{De TF-IDF a embeddings}
+  \begin{tabularx}{\linewidth}{@{}l L L@{}}
+    \rowcolor{soft}& \textbf{TF-IDF (Entrega 1)} & \textbf{Embeddings (Entrega 2)} \\
+    Vector & Disperso, alta dimensión & Denso, 100 dimensiones \\
+    Orden de palabras & Se pierde & Se conserva \\
+    Significado & Sin relación entre palabras & Palabras similares quedan cerca \\
+    Forma de entrada & Un vector por tweet & (batch, 17, 100) \\
+    Modelos & MLP & SimpleRNN, LSTM, GRU \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Embeddings preentrenados: GloVe Twitter}
+  \begin{columns}[T]
+    \column{.31\textwidth}\statcard{2\,000 M}{tweets de entrenamiento}
+    \column{.31\textwidth}\statcard{27\,000 M}{tokens}
+    \column{.31\textwidth}\statcard{100 d}{dimensión del vector}
+  \end{columns}
+  \vskip10pt
+  \begin{itemize}
+    \item \textit{Transfer learning}: \code{glove.twitter.27B.100d}
+    \item Capa \code{Embedding} \textbf{congelada}
+    \item \code{mask\_zero=True}: se ignora el padding
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Longitud de secuencias y vocabulario}
+  \begin{columns}[c]
+    \column{.34\textwidth}
+      \statcard{17}{\code{MAX\_LEN} (percentil 99)}
+      \statcard{7\,818}{tamaño del vocabulario}
+      \statcard{9.14}{palabras por tweet (media)}
+    \column{.6\textwidth}
+      \figslot[5.3cm]{hist-longitud.png}{Histograma de longitud de tweets (train) con línea en MAX\_LEN = 17}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Cobertura de GloVe}
+  \centering
+  \begin{tikzpicture}
+    \fill[black!10,rounded corners=4pt] (0,0) rectangle (12,0.9);
+    \fill[good,rounded corners=4pt] (0,0) rectangle (9.638,0.9);
+    \node[white,font=\bfseries] at (4.8,0.45) {80.32\,\%};
+    \node[font=\bfseries\small,color=black!70] at (10.8,0.45) {19.68\,\%};
+  \end{tikzpicture}
+  \vskip8pt
+  \begin{columns}[T]
+    \column{.31\textwidth}\statcard{6\,278}{palabras con vector}
+    \column{.31\textwidth}\statcard{1\,538}{fuera de vocabulario (OOV)}
+    \column{.31\textwidth}\statcard{7\,818 $\times$ 100}{matriz de embeddings}
+  \end{columns}
+  \vskip6pt
+  {\footnotesize OOV típicos: \textit{flightled}, \textit{usair}, \textit{mileageplus}}
+\end{frame}
+
+\begin{frame}{Espacio semántico (t-SNE)}
+  \figslot[4.9cm]{tsne-glove.png}{Proyección t-SNE de palabras GloVe: positivo, negativo y aerolínea}
+  \figcap{Los grupos semánticos se separan en el espacio de embeddings}
+\end{frame}
+
+% =====================================================================
+%  3. SIMPLERNN  (Nicolás · ~4.5 min · 7 diapositivas)
+%  Valores tomados de la sección 7 del notebook (Entrega2_proyecto_RN.ipynb).
+%  Figuras en figs/: rnn-curvas.png (exportada de la celda 7.7).
+% =====================================================================
+\section{SimpleRNN}
+
+% ---------------------------------------------------------------------
+% GUION (35 s): la RNN lee el tweet palabra por palabra y guarda un
+% resumen en h_t. Los mismos pesos se usan en los 17 pasos. Es
+% many-to-one: solo el último estado h_T pasa a la capa de salida.
+% No tiene compuertas: por eso es el modelo "sin memoria".
+% ---------------------------------------------------------------------
+\begin{frame}{RNN sin memoria (many-to-one)}
+  \begin{center}
+    {\Large $h_t = \tanh\!\left(W_{x}\,x_t + W_{h}\,h_{t-1} + b\right)$}
+  \end{center}
+  \vskip2pt
+  \begin{columns}[c]
+    \column{.43\textwidth}
+      \begin{itemize}
+        \item Los \textbf{mismos pesos} $W_x,\,W_h$ en los 17 pasos
+        \item Solo el \textbf{último estado} $h_T$ llega a la salida
+        \item \code{tanh}: estado acotado en $(-1,\,1)$
+        \item Sin compuertas ni celda: el gradiente se \textbf{desvanece} en BPTT
+      \end{itemize}
+    \column{.55\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          hs/.style={circle,draw=main,fill=soft,minimum size=0.85cm,inner sep=0pt,font=\small},
+          xs/.style={rounded corners=3pt,draw=main!40,fill=white,minimum width=1.1cm,
+                     minimum height=0.55cm,font=\footnotesize\itshape,inner sep=1pt},
+          node distance=0.52cm]
+        \node[hs] (h1) {$h_1$};
+        \node[hs,right=of h1] (h2) {$h_2$};
+        \node[hs,right=of h2] (h3) {$h_3$};
+        \node[hs,right=of h3,fill=accent!15,draw=accent] (h4) {$h_T$};
+        \node[xs,below=0.55cm of h1] (x1) {not};
+        \node[xs,below=0.55cm of h2] (x2) {happy};
+        \node[xs,below=0.55cm of h3] (x3) {delay};
+        \node[xs,below=0.55cm of h4] (x4) {flight};
+        \node[rounded corners=4pt,draw=main,fill=main,text=white,font=\footnotesize\bfseries,
+              align=center,above=0.55cm of h4] (y) {Dense\\softmax};
+        \node[font=\scriptsize,color=black!60,left=0.2cm of y]
+              {neg · neu · pos};
+        \node[font=\small,left=0.35cm of h1] (h0) {$h_0$};
+        \draw[arr] (h0) -- (h1);
+        \foreach \a/\b in {h1/h2,h2/h3,h3/h4}{\draw[arr] (\a) -- node[above,font=\scriptsize,color=black!60]{$W_h$} (\b);}
+        \foreach \i in {1,2,3,4}{\draw[arr] (x\i) -- (h\i);}
+        \draw[arr,color=accent] (h4) -- (y);
+      \end{tikzpicture}
+      \figcap{Red desenrollada: $h_T$ resume todo el tweet}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% GUION (40 s): la entrada son 17 índices de palabras. GloVe da vectores
+% de 100 dimensiones; en el modelo final el embedding SÍ se ajusta.
+% La máscara hace que la RNN ignore el relleno. Clipnorm controla la
+% explosión del gradiente. Early stopping mira el F1 macro, no la
+% accuracy, porque el 63 % de los tweets es negativo.
+% ---------------------------------------------------------------------
+\begin{frame}{Arquitectura y configuración de entrenamiento}
+  \centering
+  \begin{tikzpicture}[node distance=0.32cm,
+      ab/.style={box,minimum height=1.75cm,minimum width=2.9cm,text width=2.75cm}]
+    \node[ab] (n1) {\textbf{Entrada}\\ 17 índices\\ {\scriptsize relleno = 0}};
+    \node[ab,right=of n1] (n2) {\textbf{Embedding}\\ GloVe 100d\\ \textcolor{accent}{\textbf{entrenable}}};
+    \node[ab,fill=accent!15,draw=accent,right=of n2] (n3) {\textbf{SimpleRNN}\\ 64 unidades\\ tanh\\ rec.\ dropout 0.1};
+    \node[ab,right=of n3] (n4) {\textbf{Dense}\\ 3 clases\\ softmax};
+    \foreach \a/\b in {n1/n2,n2/n3,n3/n4}{\draw[arr] (\a) -- (\b);}
+    \node[below=1pt of n2,font=\scriptsize,color=black!60] {781\,800 parámetros};
+    \node[below=1pt of n3,font=\scriptsize,color=black!60] {10\,560 parámetros};
+    \node[below=1pt of n4,font=\scriptsize,color=black!60] {195 parámetros};
+  \end{tikzpicture}
+  \vskip2pt
+  \begin{columns}[T]
+    \column{.47\textwidth}
+      \begin{block}{Optimización}
+        \begin{itemize}
+          \item Adam + \textit{gradient clipping} (\code{clipnorm = 1.0})
+          \item Pérdida: \textit{categorical cross-entropy}
+          \item \code{mask\_zero=True}: se ignora el relleno
+        \end{itemize}
+      \end{block}
+    \column{.47\textwidth}
+      \begin{block}{Control del entrenamiento}
+        \begin{itemize}
+          \item Pesos por muestra: clase $\times$ confianza
+          \item \textit{Early stopping} sobre \textbf{F1 macro} de validación (paciencia 5, máx.\ 40 épocas)
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% GUION (50 s): fuimos de grueso a fino. El base da 0.707. El random
+% search encuentra la zona buena (0.746). El grid alrededor de ese punto
+% lo confirma pero no lo mejora. Como 38 pruebas sobre el mismo
+% conjunto de validación dan un número optimista, se hizo validación
+% cruzada 5-fold (sin fuga de datos: vocabulario y embedding por fold).
+% El test se usó UNA sola vez, al final.
+% ---------------------------------------------------------------------
+\begin{frame}{Selección de hiperparámetros: de grueso a fino}
+  \centering
+  \begin{tikzpicture}[node distance=0.17cm,
+      st/.style={rounded corners=6pt,draw=main!40,fill=soft,minimum height=2.6cm,
+                 minimum width=2.05cm,text width=1.95cm,align=center,inner sep=2pt}]
+    \node[st] (a) {{\footnotesize\bfseries Modelo\\base}\\[3pt]{\scriptsize\color{black!65} 1 modelo}\\[4pt]{\large\bfseries\color{main}0.707}\\{\scriptsize\phantom{$\pm$ 0.000}}};
+    \node[st,right=of a] (b) {{\footnotesize\bfseries Random\\search}\\[3pt]{\scriptsize\color{black!65} 20 pruebas}\\[4pt]{\large\bfseries\color{main}0.746}\\{\scriptsize\phantom{$\pm$ 0.000}}};
+    \node[st,right=of b] (c) {{\footnotesize\bfseries Grid\\search}\\[3pt]{\scriptsize\color{black!65} 18 pruebas}\\[4pt]{\large\bfseries\color{main}0.746}\\{\scriptsize\phantom{$\pm$ 0.000}}};
+    \node[st,right=of c] (d) {{\footnotesize\bfseries Validación\\cruzada}\\[3pt]{\scriptsize\color{black!65} 3 $\times$ 5 folds}\\[4pt]{\large\bfseries\color{main}0.735}\\{\scriptsize\color{black!65} $\pm$ 0.011}};
+    \node[st,right=of d] (e) {{\footnotesize\bfseries Modelo\\final}\\[3pt]{\scriptsize\color{black!65} 3 semillas}\\[4pt]{\large\bfseries\color{main}0.737}\\{\scriptsize\color{black!65} $\pm$ 0.007}};
+    \node[st,right=of e,fill=accent!15,draw=accent] (f) {{\footnotesize\bfseries Test\\\phantom{g}}\\[3pt]{\scriptsize\color{black!65} una sola vez}\\[4pt]{\large\bfseries\color{accent}0.731}\\{\scriptsize\color{black!65} $\pm$ 0.006}};
+    \foreach \p/\q in {a/b,b/c,c/d,d/e,e/f}{\draw[arr] (\p) -- (\q);}
+    \draw[decorate,decoration={brace,amplitude=5pt,mirror},thick,color=main!60]
+      ([yshift=-4pt]a.south west) -- ([yshift=-4pt]e.south east)
+      node[midway,below=6pt,font=\footnotesize,color=black!70]{F1 macro en validación (train / val)};
+  \end{tikzpicture}
+  \vskip10pt
+  \begin{itemize}
+    \item El 0.746 es \textbf{optimista}: es el mejor de 38 pruebas sobre el mismo conjunto de validación
+    \item La CV da una estimación más honesta; en cada fold se recalculan vocabulario, GloVe y pesos (sin fuga de datos)
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% GUION (40 s): la correlación de Spearman del random search muestra qué
+% movió el F1. Lo que más ayudó fue dejar que GloVe se ajuste (8 de las
+% 10 mejores pruebas lo usan). Apilar 2 capas no aportó y las tasas de
+% aprendizaje bajas funcionaron mejor.
+% ---------------------------------------------------------------------
+\begin{frame}{¿Qué hiperparámetros importaron?}
+  \begin{columns}[c]
+    \column{.55\textwidth}
+      \centering
+      {\footnotesize\bfseries Correlación de Spearman con el F1 (random search)}\par\vskip6pt
+      \begin{tikzpicture}[x=2.9cm,y=0.47cm]
+        \draw[black!35] (0,0.6) -- (0,-6.6);
+        \foreach \lbl/\v/\i in {Embedding entrenable/0.659/0,
+                                Learning rate/-0.353/1,
+                                Núm.\ de capas/-0.350/2,
+                                Recurrent dropout/0.256/3,
+                                Unidades/-0.154/4,
+                                Dropout/0.058/5,
+                                Batch size/0.049/6}{
+          \pgfmathsetmacro{\yy}{-\i}
+          \pgfmathtruncatemacro{\espos}{greater(\v,0)}
+          \ifnum\espos=1
+            \fill[good,rounded corners=1.5pt] (0,\yy-0.32) rectangle (\v,\yy+0.32);
+            \node[anchor=west,font=\scriptsize\bfseries] at (\v,\yy) {\v};
+          \else
+            \fill[negc,rounded corners=1.5pt] (\v,\yy-0.32) rectangle (0,\yy+0.32);
+            \node[anchor=west,font=\scriptsize\bfseries] at (0,\yy) {\v};
+          \fi
+          \node[anchor=east,font=\footnotesize] at (-0.42,\yy) {\lbl};
+        }
+      \end{tikzpicture}
+    \column{.42\textwidth}
+      \begin{block}{Configuración ganadora}
+        \small
+        \begin{tabularx}{\linewidth}{@{}L r@{}}
+          Unidades & 64 \\
+          Capas recurrentes & 1 \\
+          Dropout & 0.0 \\
+          Recurrent dropout & 0.1 \\
+          Learning rate & $3.31\!\times\!10^{-4}$ \\
+          Batch size & 128 \\
+          Embedding & entrenable \\
+        \end{tabularx}
+      \end{block}
+  \end{columns}
+  \vskip6pt
+  {\footnotesize Ajustar GloVe es lo que más ayuda (8 de las 10 mejores pruebas) · 2 capas no aportan · lr bajo}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% GUION (25 s): las 3 semillas se comportan casi igual. La pérdida de
+% validación toca fondo hacia la época 12 y el F1 de train sigue subiendo
+% hasta 0.91: hay sobreajuste. Early stopping restaura la mejor época
+% (17-18). Ojo: la pérdida de train usa pesos y la de val no, por eso
+% se compara mejor con el F1.
+% ---------------------------------------------------------------------
+\begin{frame}{Curvas de aprendizaje (3 semillas)}
+  \vskip-6pt
+  \figslot[4.1cm]{rnn-curvas.png}{Pérdida y F1 macro de train y validación para las semillas 42, 123 y 2026}
+  \vskip-4pt
+  \begin{columns}[T]
+    \column{.31\textwidth}\minicard{17 -- 18}{mejor época (de 22 -- 23)}
+    \column{.31\textwidth}\minicard{0.737 $\pm$ 0.007}{F1 macro en validación}
+    \column{.31\textwidth}\minicard{0.91 vs.\ 0.74}{F1 train vs.\ val (sobreajuste)}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% GUION (40 s): en test, F1 macro 0.731 y accuracy 0.784 (media de 3
+% semillas, muy estables). La matriz es del modelo con mejor validación
+% (semilla 42). Negative es la clase más fácil; neutral la más difícil:
+% el 26 % de los neutrales se confunde con negative.
+% ---------------------------------------------------------------------
+\begin{frame}{Resultados en test}
+  \begin{columns}[c]
+    \column{.27\textwidth}
+      \statcard{0.731 $\pm$ 0.006}{F1 macro}
+      \statcard{0.784 $\pm$ 0.006}{Accuracy}
+      {\scriptsize\color{black!60} Media $\pm$ desviación de 3 semillas sobre los 2\,146 tweets de test\par}
+    \column{.38\textwidth}
+      \centering
+      {\footnotesize\bfseries Matriz de confusión normalizada}\par
+      {\scriptsize\color{black!60}(semilla 42, mejor en validación)}\par\vskip4pt
+      \begin{tikzpicture}[cell/.style={minimum size=1.2cm,inner sep=0pt,align=center,font=\footnotesize}]
+        \foreach \rlbl/\vals [count=\ri from 0] in {
+            neg/{85,10,5},
+            neu/{26,60,13},
+            pos/{10,11,80}}{
+          \foreach \v [count=\ci from 0] in \vals {
+            \pgfmathtruncatemacro{\pct}{\v}
+            \pgfmathtruncatemacro{\oscura}{greater(\pct,50)}
+            \pgfmathtruncatemacro{\undig}{less(\pct,10)}
+            \ifnum\oscura=1 \def\tc{white}\else\def\tc{black!80}\fi
+            \node[cell,fill=main!\pct!white,text=\tc] at (\ci*1.2,-\ri*1.2) {\textbf{0.\ifnum\undig=1 0\fi\pct}};
+          }
+          \node[anchor=east,font=\scriptsize] at (-0.65,-\ri*1.2) {\rlbl};
+        }
+        \foreach \clbl [count=\ci from 0] in {neg,neu,pos}
+          \node[font=\scriptsize] at (\ci*1.2,0.8) {\clbl};
+        \node[font=\scriptsize\color{black!60}] at (1.2,1.2) {Predicción};
+        \node[font=\scriptsize\color{black!60},rotate=90] at (-1.6,-1.2) {Clase real};
+      \end{tikzpicture}
+    \column{.31\textwidth}
+      {\footnotesize\bfseries Por clase (semilla 42)}\par\vskip4pt
+      {\footnotesize
+      \begin{tabularx}{\linewidth}{@{}l CCC@{}}
+        \rowcolor{soft} & \textbf{P} & \textbf{R} & \textbf{F1} \\
+        \textcolor{negc}{\textbf{neg}} & 0.89 & 0.85 & \textbf{0.87} \\
+        \textcolor{neuc}{\textbf{neu}} & 0.61 & 0.60 & \textbf{0.61} \\
+        \textcolor{posc}{\textbf{pos}} & 0.69 & 0.80 & \textbf{0.74} \\
+      \end{tabularx}}
+      \vskip6pt
+      {\scriptsize\color{black!70} \textit{Neutral} es la clase más difícil: el 26\,\% se predice como \textit{negative}\par}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% GUION (45 s): 450 errores (21 %). La mayoría son entre negative y
+% neutral. Los errores con más confianza son sarcasmo: "thank you" pesa
+% más que "cancelled". Por longitud: accuracy sube pero F1 macro baja en
+% tweets largos; con solo 17 pasos el desvanecimiento del gradiente no
+% es el problema principal. Por eso la SimpleRNN queda cerca de los
+% modelos con memoria.
+% ---------------------------------------------------------------------
+\begin{frame}{Análisis de errores}
+  \begin{columns}[T]
+    \column{.56\textwidth}
+      {\footnotesize\bfseries 450 errores de 2\,146 (21\,\%) · pares más frecuentes}\par\vskip4pt
+      {\footnotesize
+      \begin{tabularx}{\linewidth}{@{}L L r@{}}
+        \rowcolor{soft}\textbf{Real} & \textbf{Predicho} & \textbf{Casos} \\
+        negative & neutral & 140 \\
+        neutral & negative & 117 \\
+        negative & positive & 64 \\
+        neutral & positive & 60 \\
+      \end{tabularx}}
+      \vskip6pt
+      \begin{tcolorbox}[colback=accent!8,colframe=accent,boxrule=0.6pt,arc=4pt,
+                        left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\scriptsize]
+        \textbf{Sarcasmo} (real: \textit{negative} $\rightarrow$ predicho: \textit{positive})\\[2pt]
+        \textbf{[0.99]} ``Thank you to the great leadership at your company, I've Cancelled Flighted my flight\dots''\\[2pt]
+        \textbf{[0.99]} ``thanks for getting back to me. But I will find other airlines in the future.''
+      \end{tcolorbox}
+    \column{.4\textwidth}
+      {\footnotesize\bfseries Desempeño según la longitud}\par\vskip4pt
+      {\footnotesize
+      \begin{tabularx}{\linewidth}{@{}l C C C@{}}
+        \rowcolor{soft}\textbf{Tokens} & \textbf{n} & \textbf{F1} & \textbf{Acc.} \\
+        1 -- 5 & 439 & 0.722 & 0.718 \\
+        6 -- 10 & 819 & 0.726 & 0.775 \\
+        11+ & 888 & 0.695 & 0.840 \\
+      \end{tabularx}}
+      \vskip6pt
+      {\scriptsize\color{black!75}
+      La accuracy sube y el F1 macro baja con la longitud: con solo 17 pasos, el desvanecimiento del gradiente no es la causa principal de los errores.\par}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+%  4. LSTM Y GRU
+% =====================================================================
+\section{LSTM y GRU}
+
+\begin{frame}{Redes con compuertas}
+  \begin{tabularx}{\linewidth}{@{}l L L@{}}
+    \rowcolor{soft}& \textbf{LSTM} & \textbf{GRU} \\
+    Compuertas & Entrada, olvido y salida & Actualización y reinicio \\
+    Estado & Celda $c_t$ + oculto $h_t$ & Solo oculto $h_t$ \\
+    Parámetros & Más & Menos \\
+  \end{tabularx}
+  \vskip10pt
+  Las compuertas mitigan el desvanecimiento del gradiente
+\end{frame}
+
+\begin{frame}{Arquitectura (LSTM y GRU)}
+  \centering
+  \archdiagram{\textbf{LSTM / GRU}\\ 64 unidades}{\textbf{Dropout}\\ 0.3}
+\end{frame}
+
+\begin{frame}{Hiperparámetros (idénticos en ambos)}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{center}
+  \begin{tabularx}{.78\linewidth}{@{}L C@{}}
+    \rowcolor{soft}\textbf{Hiperparámetro} & \textbf{Valor} \\
+    Unidades recurrentes & 64 \\
+    Dropout & 0.3 \\
+    Optimizador / learning rate & Adam / $10^{-3}$ \\
+    Batch size & 32 \\
+    Épocas máximas & 15 \\
+    Early stopping & \textit{val loss}, paciencia 3 \\
+    Pérdida & CategoricalCrossentropy \\
+    Pesos de muestra & clase $\times$ confianza \\
+  \end{tabularx}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Curvas de aprendizaje}
+  \begin{columns}[T]
+    \column{.485\textwidth}
+      \centering\textbf{LSTM}\par\vskip3pt
+      \figslot[4.3cm]{lstm-curvas.png}{Pérdida train / val (LSTM)}
+    \column{.485\textwidth}
+      \centering\textbf{GRU}\par\vskip3pt
+      \figslot[4.3cm]{gru-curvas.png}{Pérdida train / val (GRU)}
+  \end{columns}
+  \figcap{\falta{POR COMPLETAR: época de mejor validación de cada modelo}}
+\end{frame}
+
+\begin{frame}{Matrices de confusión}
+  \begin{columns}[T]
+    \column{.485\textwidth}
+      \centering\textbf{LSTM}\par\vskip3pt
+      \figslot[4.4cm]{lstm-confusion.png}{Matriz de confusión normalizada (LSTM)}
+    \column{.485\textwidth}
+      \centering\textbf{GRU}\par\vskip3pt
+      \figslot[4.4cm]{gru-confusion.png}{Matriz de confusión normalizada (GRU)}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{LSTM vs. GRU en test}
+  \begin{center}
+  \begin{tabularx}{.8\linewidth}{@{}L C C@{}}
+    \rowcolor{soft}\textbf{Métrica} & \textbf{LSTM} & \textbf{GRU} \\
+    Mejor val loss & \pend & \pend \\
+    Test loss & \pend & \pend \\
+    Accuracy & \pend & \pend \\
+    Macro-F1 & \pend & \pend \\
+  \end{tabularx}
+  \end{center}
+  \vskip8pt
+  \centering\footnotesize Observación: \falta{POR COMPLETAR}
+\end{frame}
+
+% =====================================================================
+%  5. TRANSFORMERS
+% =====================================================================
+\section{Transformers}
+
+\begin{frame}{De recurrentes a Transformers}
+  \begin{tabularx}{\linewidth}{@{}l L L@{}}
+    \rowcolor{soft}& \textbf{SimpleRNN · LSTM · GRU} & \textbf{DistilBERT · RoBERTa} \\
+    Representación & GloVe estático & Embeddings contextuales (subpalabras) \\
+    Procesamiento & Secuencial & Autoatención en paralelo \\
+    Entrenamiento & Embedding congelado & Preentrenados + \textit{fine-tuning} \\
+    Texto de entrada & \code{processed\_text} & \code{text\_transformer} \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Modelos utilizados}
+  \begin{tabularx}{\linewidth}{@{}l L L@{}}
+    \rowcolor{soft}\textbf{Modelo} & \textbf{Preset (Keras)} & \textbf{Tokenizador} \\
+    DistilBERT & \code{distil\_bert\_base\_en\_uncased} & \code{distilbert-base-uncased} \\
+    RoBERTa & \code{roberta\_base\_en} & \code{roberta-base} \\
+  \end{tabularx}
+  \vskip12pt
+  \begin{itemize}
+    \item Longitud máxima: 64 subpalabras
+    \item Mismas particiones y mismos pesos que los recurrentes
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Configuración fija del fine-tuning}
+  \begin{center}
+  \begin{tabularx}{.82\linewidth}{@{}L C@{}}
+    \rowcolor{soft}\textbf{Parámetro} & \textbf{Valor} \\
+    Optimizador & AdamW (\textit{weight decay} 0.01) \\
+    Dropout & 0.2 \\
+    Pérdida & CategoricalCrossentropy \\
+    Early stopping & \textit{val loss}, paciencia 1 \\
+    Backbone & Entrenable (fine-tuning completo) \\
+    Pesos de muestra & clase $\times$ confianza \\
+  \end{tabularx}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Búsqueda de hiperparámetros: Grid Search}
+  \centering
+  \begin{columns}[T]
+    \column{.3\textwidth}\statcard{$\{2,\,3\}\!\times\!10^{-5}$}{learning rate}
+    \column{.3\textwidth}\statcard{$\{16,\,32\}$}{batch size}
+    \column{.3\textwidth}\statcard{$\{2,\,4\}$}{épocas}
+  \end{columns}
+  \vskip8pt
+  \textbf{2 $\times$ 2 $\times$ 2 = 8 combinaciones} por modelo
+\end{frame}
+
+\begin{frame}{Procedimiento de selección}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm]
+    \node[pbox,minimum height=2.2cm] (a) {\textbf{1. Entrenar}\\[3pt]\footnotesize las 8 combinaciones con early stopping};
+    \node[pbox,minimum height=2.2cm,right=of a] (b) {\textbf{2. Elegir}\\[3pt]\footnotesize la de menor \textit{val loss}};
+    \node[pbox,minimum height=2.2cm,right=of b] (c) {\textbf{3. Reentrenar}\\[3pt]\footnotesize con la mejor configuración};
+    \node[pbox,minimum height=2.2cm,fill=accent!15,draw=accent,right=of c] (d) {\textbf{4. Evaluar}\\[3pt]\footnotesize en el conjunto de test};
+    \foreach \a/\b in {a/b,b/c,c/d}{\draw[arr] (\a) -- (\b);}
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Grid Search: DistilBERT}
+  \gridtable
+  \vskip6pt
+  \centering\footnotesize Mejor combinación: \falta{POR COMPLETAR}
+\end{frame}
+
+\begin{frame}{Grid Search: RoBERTa}
+  \gridtable
+  \vskip6pt
+  \centering\footnotesize Mejor combinación: \falta{POR COMPLETAR}
+\end{frame}
+
+\begin{frame}{Mejor configuración}
+  \begin{columns}[T]
+    \column{.47\textwidth}
+      \begin{block}{DistilBERT}
+        \large lr = \pend \\ batch = \pend \\ épocas = \pend
+      \end{block}
+    \column{.47\textwidth}
+      \begin{block}{RoBERTa}
+        \large lr = \pend \\ batch = \pend \\ épocas = \pend
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Curvas de aprendizaje}
+  \begin{columns}[T]
+    \column{.485\textwidth}
+      \centering\textbf{DistilBERT}\par\vskip3pt
+      \figslot[4.3cm]{distilbert-curvas.png}{Pérdida train / val (DistilBERT)}
+    \column{.485\textwidth}
+      \centering\textbf{RoBERTa}\par\vskip3pt
+      \figslot[4.3cm]{roberta-curvas.png}{Pérdida train / val (RoBERTa)}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Matrices de confusión}
+  \begin{columns}[T]
+    \column{.485\textwidth}
+      \centering\textbf{DistilBERT}\par\vskip3pt
+      \figslot[4.4cm]{distilbert-confusion.png}{Matriz de confusión normalizada (DistilBERT)}
+    \column{.485\textwidth}
+      \centering\textbf{RoBERTa}\par\vskip3pt
+      \figslot[4.4cm]{roberta-confusion.png}{Matriz de confusión normalizada (RoBERTa)}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{DistilBERT vs. RoBERTa en test}
+  \begin{center}
+  \begin{tabularx}{.8\linewidth}{@{}L C C@{}}
+    \rowcolor{soft}\textbf{Métrica} & \textbf{DistilBERT} & \textbf{RoBERTa} \\
+    Mejor val loss & \pend & \pend \\
+    Test loss & \pend & \pend \\
+    Accuracy & \pend & \pend \\
+    Macro-F1 & \pend & \pend \\
+  \end{tabularx}
+  \end{center}
+\end{frame}
+
+% =====================================================================
+%  6. COMPARACIÓN Y CONCLUSIONES
+% =====================================================================
+\section{Comparación y conclusiones}
+
+\begin{frame}{Modelos recurrentes en test}
+  \begin{tabularx}{\linewidth}{@{}L C C C@{}}
+    \rowcolor{soft}\textbf{Métrica} & \textbf{SimpleRNN} & \textbf{LSTM} & \textbf{GRU} \\
+    Test loss & \pend & \pend & \pend \\
+    Accuracy & \pend & \pend & \pend \\
+    Macro-F1 & \pend & \pend & \pend \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Comparación gráfica}
+  \figslot[4.8cm]{comparacion-recurrentes.png}{Gráfica de barras: accuracy y Macro-F1 de SimpleRNN, LSTM y GRU}
+  \figcap{\falta{POR COMPLETAR: una línea con la lectura principal}}
+\end{frame}
+
+\begin{frame}{Mejor modelo recurrente}
+  \centering
+  {\Huge\bfseries\color{main}\falta{SimpleRNN / LSTM / GRU}}\par
+  \vskip10pt
+  \begin{columns}[T]
+    \column{.31\textwidth}\statcard{\pend}{Test loss}
+    \column{.31\textwidth}\statcard{\pend}{Accuracy}
+    \column{.31\textwidth}\statcard{\pend}{Macro-F1}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mejor recurrente vs. MLP (Entrega 1)}
+  \begin{tabularx}{\linewidth}{@{}L C C C@{}}
+    \rowcolor{soft}\textbf{Métrica} & \textbf{MLP + TF-IDF} & \textbf{Mejor recurrente + GloVe} & \textbf{Diferencia} \\
+    Test loss & \pend & \pend & \pend \\
+    Accuracy & \pend & \pend & \pend \\
+    Macro-F1 & \pend & \pend & \pend \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Panorama general de modelos}
+  \begin{tabularx}{\linewidth}{@{}l L C C C@{}}
+    \rowcolor{soft}\textbf{Modelo} & \textbf{Representación} & \textbf{Test loss} & \textbf{Accuracy} & \textbf{Macro-F1} \\
+    MLP & TF-IDF & \pend & \pend & \pend \\
+    SimpleRNN & GloVe & \pend & \pend & \pend \\
+    LSTM & GloVe & \pend & \pend & \pend \\
+    GRU & GloVe & \pend & \pend & \pend \\
+    DistilBERT & Subpalabras & \pend & \pend & \pend \\
+    RoBERTa & Subpalabras & \pend & \pend & \pend \\
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Conclusiones}
+  \begin{itemize}
+    \item Mejor recurrente: \falta{POR COMPLETAR}
+    \item Embeddings frente a TF-IDF: \falta{POR COMPLETAR}
+    \item Transformers (desempeño y costo): \falta{POR COMPLETAR}
+    \item Limitaciones: 63.3\,\% de tweets negativos y 19.68\,\% de OOV en GloVe
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Demo}
+  \figslot[4.8cm]{demo.png}{Captura (o demo en vivo): pegar un tweet y ver la predicción con sus probabilidades}
+  \figcap{Demo ejecutable: tweet de entrada $\rightarrow$ sentimiento predicho}
+\end{frame}
+
+\begin{frame}{Bibliografía}
+  \footnotesize
+  \setbeamertemplate{bibliography item}[text]
+  \begin{thebibliography}{99}
+    \bibitem{glove} Pennington, J., Socher, R., Manning, C. (2014). GloVe: Global Vectors for Word Representation. \textit{EMNLP}.
+    \bibitem{lstm} Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. \textit{Neural Computation}, 9(8).
+    \bibitem{gru} Cho, K. et al. (2014). Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation. \textit{EMNLP}.
+    \bibitem{distil} Sanh, V. et al. (2019). DistilBERT, a distilled version of BERT. \textit{arXiv:1910.01108}.
+    \bibitem{roberta} Liu, Y. et al. (2019). RoBERTa: A Robustly Optimized BERT Pretraining Approach. \textit{arXiv:1907.11692}.
+    \bibitem{nltk} Bird, S., Klein, E., Loper, E. (2009). \textit{Natural Language Processing with Python}. O'Reilly.
+    \bibitem{data} CrowdFlower. Twitter US Airline Sentiment. Kaggle.
+    \bibitem{extra} \falta{POR COMPLETAR: agregar otras fuentes}
+  \end{thebibliography}
+\end{frame}
+
+\begingroup
+\setbeamercolor{background canvas}{bg=main}
+\begin{frame}[plain]
+  \color{white}
+  \vfill
+  \centering
+  {\fontsize{40}{44}\selectfont\bfseries ¿Preguntas?\par}
+  \vskip10pt
+  {\color{accent}\rule{2cm}{2.5pt}}\par
+  \vfill
+\end{frame}
+\endgroup
+
+\end{document}
