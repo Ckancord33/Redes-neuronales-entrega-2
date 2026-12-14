@@ -1,0 +1,577 @@
+% Plantilla LaTeX — Estructura esqueleto para un informe de proyecto (APA - sin contenido)
+% Archivo: plantilla_informe_proyecto.tex
+% NOTA: Este archivo es un esqueleto. No contiene contenido real, sólo la estructura y entornos que debe completar.
+
+\documentclass[12pt,a4paper]{article}
+
+% ---- Codificación e Idioma ----
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+
+% ---- Márgenes y Geometría ----
+\usepackage{geometry}
+\geometry{margin=2.54cm}
+\setlength{\parskip}{0.8em}
+
+% ---- Colores (Se carga 'xcolor' UNA SOLA VEZ con soporte para tablas) ----
+\usepackage[table,dvipsnames]{xcolor}
+
+% Definición de colores personalizados (sin duplicar)
+\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
+\definecolor{codegreen}{rgb}{0.00,0.45,0.20}
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.58,0.00,0.82}
+\definecolor{codered}{rgb}{0.72,0.10,0.10}
+\definecolor{codeblue}{rgb}{0.06,0.29,0.63}
+\definecolor{keywordcolor}{RGB}{0,0,180}
+\definecolor{stringcolor}{RGB}{163,21,21}
+
+% Colores para solvers y tablas
+\definecolor{highsColor}{RGB}{215,236,255}   % azul claro
+\definecolor{solver2Color}{RGB}{225,245,220} % verde claro
+\definecolor{solver3Color}{RGB}{240,225,245} % morado claro
+\definecolor{profColor}{RGB}{255,235,205}    % naranja claro
+\definecolor{grisFila}{gray}{0.96}
+\definecolor{colorVal}{HTML}{E8F4FD}         % Azul muy claro
+\definecolor{colorPi}{HTML}{F0F9E8}          % Verde muy claro
+\definecolor{colorT}{HTML}{FFF4E5}           % Naranja/Crema muy claro
+\definecolor{resaltadoFinal}{HTML}{E8D7E6}    % Morado para la última fila
+\definecolor{mainblue}{RGB}{20,65,135}
+\definecolor{lightblue}{RGB}{60,120,195}
+\definecolor{altrow}{RGB}{242,246,252}
+
+% ---- Matemáticas ----
+\usepackage{amsmath,amssymb,amsthm}
+
+% ---- Tablas y Figuras ----
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pdflscape}     % Rotación de página para tablas anchas
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}          % Columnas m{} y formateo avanzado
+\usepackage{multirow}       % Celdas que abarcan varias filas
+\usepackage{makecell}       % Celdas multi-línea
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ---- Listas ----
+\usepackage{enumitem}
+\setlist{nosep}
+
+% ---- Cajas y Gráficos (TikZ, PGF, Forest) ----
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, babel}
+\usepackage{forest}
+
+\usepackage[most]{tcolorbox}
+\tcbset{
+  estructura/.style={
+    colback=gray!5,
+    colframe=gray!60,
+    boxrule=0.5pt,
+    arc=2mm,
+    left=3mm,right=3mm,top=2mm,bottom=2mm
+  }
+}
+
+% ---- Encabezados y Pie de Página ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Proyecto de investigación}
+\rhead{\nouppercase{\leftmark}}
+\cfoot{\thepage}
+
+% ---- Algoritmos y Pseudocódigo ----
+% Nota: 'algorithm' y 'algorithmic' chocan con 'algorithm2e' (\algorithm already defined); se usa solo algorithm2e
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\SetKwInput{KwInput}{Entrada}
+\SetKwInput{KwOutput}{Salida}
+\SetKw{KwTo}{\textbf{hasta}}
+
+% ---- Código Fuente (Listings) ----
+\usepackage{listings}
+
+% Estilos de código
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{keywordcolor}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{stringcolor},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=8pt,
+    frame=single,
+    rulecolor=\color{black!30},
+    breaklines=true,
+    breakatwhitespace=true,
+    postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+    showstringspaces=false,
+    keepspaces=true,
+    columns=fullflexible,
+    tabsize=4,
+    captionpos=b,
+    xleftmargin=8pt,
+    framexleftmargin=8pt
+}
+
+\lstdefinestyle{pythonStyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    language=python
+}
+
+
+% ---- Bibliografía ----
+\usepackage[numbers]{natbib}
+
+% ---- Hipervínculos (Hyperref SIEMPRE debe cargarse al final) ----
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,  % Enlaces del índice y secciones internas en NEGRO
+    urlcolor=blue,    % Enlaces a sitios web en AZUL
+    citecolor=blue    % Citas bibliográficas en AZUL
+}
+
+
+% ---- Comienzo del documento ----
+\begin{document}
+
+% ------------------ Portada (formato tipo APA - esqueleto) ------------------
+\begin{titlepage}
+  \begin{center}
+    % Logo de la universidad (el nombre debe coincidir exactamente con el archivo: Overleaf distingue mayúsculas)
+    \includegraphics[width=0.2\textwidth]{univalle.svg.png}\\[1cm]
+
+    % Título del proyecto
+    {\LARGE \textbf{Segundo entregable del proyecto del curso}}\\[1.5cm]
+
+    % Datos del profesor e integrantes
+    {\large \textbf{Profesora:}\\
+    \vspace{0.5cm}
+   Deisy Chaves Sánchez}\\[0.5cm]
+    {\large \textbf{Integrantes:}}\\  \vspace{0.5cm}
+    Juan Manuel Ampudia Jaramillo 202342174\\
+    \vspace{0.2cm}
+    Samuel Arenas Valencia 202341928\\
+    \vspace{0.2cm}
+    Nicolás David Córdoba Osorio 202343576\\[1.5cm]
+
+    % Información de la universidad y asignatura
+    {\normalsize Universidad del Valle}\\
+    Facultad de Ingeniería\\
+    Escuela de ingeniería en sistemas y computación\\[0.5cm]
+    {\normalsize Asignatura: Redes neuronales para datos secuenciales}\\
+    {\normalsize Entregable: Proyecto Final}\\[1.5cm]
+
+    % Fecha
+    {\normalsize \today}
+  \end{center}
+\end{titlepage}
+
+    \section*{Resumen}
+
+    % TODO: Redactar el resumen al finalizar los experimentos de ambos modelos.
+
+    \vspace{0.8cm}
+    \noindent \textbf{Palabras clave:} % TODO
+
+\newpage
+
+% ------------------ Índice ------------------
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+
+% ------------------ Introducción ------------------
+\newpage
+
+\section{Introducción}
+\label{sec:introduccion}
+
+El análisis de sentimientos en redes sociales como Twitter permite conocer de forma automática las opiniones de los usuarios sobre un servicio o producto \cite{pang2008opinion}. En la primera entrega de este proyecto se construyó un clasificador de sentimientos para tuits sobre aerolíneas estadounidenses basado en un \textbf{Perceptrón Multicapa (MLP)} que recibía cada mensaje representado mediante \textbf{TF-IDF} \cite{chaves2024neural, manning2008ir}. Ese modelo alcanzó un $F_1$-macro promedio de $0.7343$ en validación cruzada y se estableció como la línea base del proyecto.
+
+Sin embargo, las representaciones de tipo bolsa de palabras, como TF-IDF, tratan cada tuit como un conjunto de términos sin orden: las frases \textit{``not good''} y \textit{``good, not''} producen exactamente el mismo vector, y el modelo no puede aprovechar la estructura secuencial del lenguaje \cite{chaves2024neural}. En el análisis de sentimientos ese orden puede ser decisivo, por ejemplo ante negaciones (\textit{``not bad''}), contrastes (\textit{``good, but\ldots''}) o expresiones irónicas.
+
+Esta segunda entrega aborda esa limitación mediante \textbf{redes neuronales recurrentes} (RNN), arquitecturas diseñadas para procesar datos secuenciales que conservan un estado oculto a medida que leen el texto palabra por palabra \cite{elman1990finding, chaves2026rnn}.
+
+\subsection{Origen de los Datos y Alcance del Proyecto}
+\label{subsec:alcance}
+
+Se utiliza el mismo conjunto de datos de la primera entrega, \textbf{Twitter US Airline Sentiment}, disponible públicamente en la plataforma Kaggle \cite{crowdflower2015airline}:
+\begin{center}
+\url{https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment}
+\end{center}
+La tabla contiene 14.640 tuits de febrero de 2015 sobre seis aerolíneas estadounidenses, clasificados manualmente en tres categorías (\textbf{negativo}, \textbf{neutro} y \textbf{positivo}) junto con un valor de confianza que indica el grado de acuerdo entre los evaluadores \cite{crowdflower2015airline}.
+
+El objetivo de esta entrega es entrenar y evaluar \textbf{dos modelos secuenciales} sobre el mismo conjunto de datos:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Una RNN sin memoria:} una red recurrente simple (\textit{SimpleRNN}), cuyo estado oculto se actualiza en cada paso de tiempo sin mecanismos de compuertas \cite{elman1990finding, chaves2026rnn}.\\
+    \item \textbf{Una RNN con memoria o un Transformer:} una red con compuertas que regulan el flujo de información, como LSTM \cite{hochreiter1997lstm, chaves2026lstm} o GRU \cite{cho2014gru, chaves2026gru}, o bien un modelo basado en mecanismos de atención \cite{vaswani2017attention, chaves2026attention}.
+\end{enumerate}
+
+Para que la comparación con la primera entrega sea válida, se conservan exactamente la misma limpieza, la misma tokenización, el mismo preprocesamiento base y la misma partición de los datos, de modo que los tres modelos (MLP, SimpleRNN y el segundo modelo) se evalúan sobre el mismo conjunto de prueba de 2.146 tuits.
+
+\subsection{Flujo de Trabajo del Proyecto}
+\label{subsec:flujo_trabajo}
+
+El proyecto se organizó en las siguientes etapas:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Preparación de los datos (heredada de la primera entrega):} carga desde Kaggle, limpieza, tokenización con \texttt{TweetTokenizer} \cite{bird2009nlp, nltk2024casual}, preprocesamiento del texto y partición estratificada. La Sección~\ref{sec:recordatorio} resume estas etapas.\\
+    \item \textbf{Representación del texto con \textit{Word Embeddings}:} conversión de cada tuit en una secuencia de índices de vocabulario de longitud fija y proyección de cada palabra a un vector denso mediante los vectores preentrenados GloVe Twitter de 100 dimensiones \cite{pennington2014glove, chaves2026rnnimpl}.\\
+    \item \textbf{Modelo 1, SimpleRNN:} diseño de la arquitectura, búsqueda de hiperparámetros, entrenamiento final y evaluación.\\
+    \item \textbf{Modelo 2, RNN con memoria o Transformer:} diseño, entrenamiento y evaluación bajo el mismo protocolo experimental.\\
+    \item \textbf{Comparación de modelos:} contraste del desempeño del MLP de la primera entrega, la SimpleRNN y el segundo modelo sobre el mismo conjunto de prueba.\\
+    \item \textbf{Demostración:} uso del modelo entrenado para clasificar tuits nuevos.
+\end{enumerate}
+
+\section{Recordatorio: Preparación de los Datos (Primera Entrega)}
+\label{sec:recordatorio}
+
+La preparación de los datos se reutiliza de la primera entrega. La Tabla~\ref{tab:recordatorio} la resume; el detalle de cada etapa puede consultarse en el informe de la primera entrega.
+
+\begin{table}[H]
+\centering
+\caption{Resumen de la preparación de los datos heredada de la primera entrega.}
+\label{tab:recordatorio}
+\small
+\rowcolors{2}{altrow}{white}
+\begin{tabularx}{\textwidth}{p{3.4cm} X}
+\toprule
+\rowcolor{mainblue}
+\textcolor{white}{\textbf{Etapa}} & \textcolor{white}{\textbf{Qué se hizo}} \\
+\midrule
+\textbf{Limpieza} & Se conservan las columnas \texttt{text}, \texttt{airline\_sentiment} y su confianza; se eliminan 99 duplicados y 236 tuits con confianza menor a 0.50. Quedan \textbf{14.305 tuits} (63\,\% negativos, 21\,\% neutros, 16\,\% positivos) \cite{crowdflower2015airline}. \\
+\textbf{Tokenización} & \texttt{TweetTokenizer} de NLTK: minúsculas, sin menciones y elongaciones recortadas \cite{nltk2024casual}. \\
+\textbf{Preprocesamiento} & Decodificación HTML, emojis a palabras, expansión de contracciones, eliminación de enlaces y símbolos, filtrado de palabras vacías conservando negaciones y lematización \cite{geeksforgeeks2024preprocessing}. \\
+\textbf{Ajustes en esta entrega} & Se conservan también intensificadores (\textit{too}, \textit{only}, \textit{more}, \textit{most}, \textit{less}) y contrastes (\textit{but}, \textit{however}), y los emojis se separan en palabras (\textit{smiling face}) para que existan en GloVe \cite{pennington2014glove}. \\
+\textbf{Partición} & Estratificada 70/15/15 con \texttt{random\_state=42}: 10.013 / 2.146 / 2.146 tuits. El conjunto de prueba es idéntico al de la primera entrega. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\newpage
+
+\section{Representación del Texto mediante \textit{Word Embeddings}}
+\label{sec:representacion}
+
+% TODO
+
+\subsection{Longitud de Secuencias, Vocabulario y Relleno}
+\label{subsec:secuencias}
+
+% TODO
+
+\subsection{Vectores Preentrenados GloVe y Matriz de Embeddings}
+\label{subsec:glove}
+
+% TODO
+
+\subsection{Visualización Semántica con t-SNE}
+\label{subsec:tsne}
+
+% TODO
+
+\newpage
+
+\section{Modelo 1: Red Neuronal Recurrente Simple (SimpleRNN)}
+\label{sec:simplernn}
+
+% TODO
+
+\subsection{Arquitectura del Modelo}
+\label{subsec:simplernn_arquitectura}
+
+El modelo sigue el esquema \textit{many-to-one}: lee el tuit palabra por palabra y emite una única predicción al final \cite{chaves2026rnn}. Se compone de cuatro capas:
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Embedding:} convierte cada índice del vocabulario en un vector de 100 dimensiones, inicializado con GloVe \cite{pennington2014glove}. Con \texttt{mask\_zero=True} los ceros de relleno se marcan para que la red los ignore.
+    \item \textbf{SimpleRNN:} recorre la secuencia y actualiza su estado oculto en cada paso de tiempo $t$ con los mismos pesos \cite{elman1990finding}:
+    \begin{equation}
+    \mathbf{h}_t = \tanh\left(\mathbf{W}_{xh}\,\mathbf{x}_t + \mathbf{W}_{hh}\,\mathbf{h}_{t-1} + \mathbf{b}_h\right), \qquad \mathbf{h}_0 = \mathbf{0}
+    \end{equation}
+    Solo el último estado $\mathbf{h}_T$, que resume todo el tuit, pasa a la siguiente capa.
+    \item \textbf{Dropout:} apaga neuronas al azar durante el entrenamiento para reducir el sobreajuste.
+    \item \textbf{Dense con softmax:} tres neuronas, una por clase, que convierten $\mathbf{h}_T$ en probabilidades:
+    \begin{equation}
+    \hat{\mathbf{y}} = \operatorname{softmax}\left(\mathbf{W}_{hy}\,\mathbf{h}_T + \mathbf{b}_y\right)
+    \end{equation}
+\end{enumerate}
+
+Los pesos se inicializan con los valores por defecto de Keras: Glorot uniforme para $\mathbf{W}_{xh}$ y la capa de salida, ortogonal para $\mathbf{W}_{hh}$ y sesgos en cero \cite{chaves2026rnnimpl}. El número de unidades, de capas recurrentes, las tasas de \textit{dropout} y si el \textit{embedding} se ajusta o queda fijo son hiperparámetros que se eligen en las búsquedas de las Secciones~\ref{subsec:simplernn_random} y~\ref{subsec:simplernn_grid}. La Tabla~\ref{tab:simplernn_capas} muestra la arquitectura de la configuración ganadora.
+
+\begin{table}[H]
+\centering
+\caption{Capas de la SimpleRNN final (64 unidades, una capa recurrente).}
+\label{tab:simplernn_capas}
+\small
+\rowcolors{2}{altrow}{white}
+\begin{tabularx}{0.8\textwidth}{X c r}
+\toprule
+\rowcolor{mainblue}
+\textcolor{white}{\textbf{Capa}} & \textcolor{white}{\textbf{Salida}} & \textcolor{white}{\textbf{Parámetros}} \\
+\midrule
+Embedding (GloVe, 7.818 palabras) & $(17, 100)$ & 781.800 \\
+SimpleRNN (64, tanh) & $(64)$ & 10.560 \\
+Dropout & $(64)$ & 0 \\
+Dense (3, softmax) & $(3)$ & 195 \\
+\midrule
+\textbf{Total} & & \textbf{792.555} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La capa recurrente tiene $64 \times (100 + 64 + 1) = 10{.}560$ parámetros, que corresponden a $\mathbf{W}_{xh}$, $\mathbf{W}_{hh}$ y $\mathbf{b}_h$. Casi todos los parámetros del modelo están en el \textit{embedding}.
+
+\subsection{Configuración del Entrenamiento}
+\label{subsec:simplernn_configuracion}
+
+Todos los entrenamientos de esta sección, desde el modelo base hasta el modelo final, comparten la configuración de la Tabla~\ref{tab:simplernn_config}. Lo único que cambia entre una prueba y otra son los hiperparámetros de la búsqueda.
+
+\begin{table}[H]
+\centering
+\caption{Configuración común de entrenamiento de la SimpleRNN.}
+\label{tab:simplernn_config}
+\small
+\rowcolors{2}{altrow}{white}
+\begin{tabularx}{\textwidth}{p{3.6cm} X}
+\toprule
+\rowcolor{mainblue}
+\textcolor{white}{\textbf{Elemento}} & \textcolor{white}{\textbf{Valor}} \\
+\midrule
+Función de pérdida & Entropía cruzada categórica, ponderada por muestra \\
+Peso de cada muestra & Peso de su clase (\texttt{balanced}) $\times$ confianza de los anotadores \cite{he2009learning, frenay2014label} \\
+Optimizador & Adam con \textit{gradient clipping} (\texttt{clipnorm=1.0}) \cite{bengio1994learning, chaves2026rnnimpl} \\
+Épocas & Máximo 40, con parada temprana \\
+Parada temprana & Monitorea el $F_1$-macro de validación, paciencia de 5 épocas \cite{goodfellow2016deep} \\
+Pesos finales & Los de la época con mejor $F_1$-macro de validación \\
+Semilla & 42, reiniciada antes de cada prueba \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dos decisiones merecen explicación:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Parada temprana sobre el $F_1$-macro y no sobre la pérdida.} Keras no calcula el $F_1$-macro durante el entrenamiento, por lo que se implementó un \textit{callback} propio que lo mide en validación al final de cada época y guarda los pesos de la mejor. Así el criterio para detener el entrenamiento coincide con la métrica de selección del proyecto \cite{sokolova2009systematic}.
+    \item \textbf{Recorte del gradiente.} Al retropropagar a través del tiempo, el gradiente se multiplica repetidamente por $\mathbf{W}_{hh}$ y puede crecer sin control. Limitar su norma a 1.0 evita actualizaciones bruscas que desestabilicen el entrenamiento \cite{bengio1994learning, chaves2026rnn}.
+\end{itemize}
+
+\subsection{Modelo Base}
+\label{subsec:simplernn_base}
+
+Antes de buscar hiperparámetros se entrenó una SimpleRNN con valores razonables por defecto: 64 unidades, una capa recurrente, \textit{dropout} de 0.2, sin \textit{recurrent dropout}, tasa de aprendizaje de $10^{-3}$, lotes de 64 y \textit{embedding} GloVe congelado. Este modelo cumple dos funciones: verificar que todo el flujo funciona (formas de entrada, máscara, ponderación y métricas) y fijar un punto de referencia para medir cuánto aporta la búsqueda.
+
+Con el \textit{embedding} congelado, solo se entrenan 10.755 de los 792.555 parámetros. El modelo alcanzó su mejor $F_1$-macro de validación, \textbf{0.7071}, en la época 11, y la parada temprana detuvo el entrenamiento en la época 16, tras 23 segundos en GPU.
+
+Las curvas muestran un sobreajuste temprano: la exactitud de entrenamiento siguió subiendo (de 0.62 a 0.83), mientras que la pérdida de validación dejó de bajar a partir de la época 10. Este comportamiento sugiere que ajustar la regularización y la tasa de aprendizaje podría mejorar el modelo, lo que motiva la búsqueda de las secciones siguientes.
+
+\subsection{Búsqueda Aleatoria de Hiperparámetros (Random Search)}
+\label{subsec:simplernn_random}
+
+% TODO
+
+\subsection{Búsqueda en Cuadrícula (Grid Search)}
+\label{subsec:simplernn_grid}
+
+% TODO
+
+\subsection{Validación Cruzada de los Finalistas}
+\label{subsec:simplernn_cv}
+
+% TODO
+
+\subsection{Entrenamiento Final y Curvas de Aprendizaje}
+\label{subsec:simplernn_final}
+
+% TODO
+
+\subsection{Evaluación en el Conjunto de Prueba}
+\label{subsec:simplernn_test}
+
+% TODO
+
+\subsection{Análisis de Errores}
+\label{subsec:simplernn_errores}
+
+% TODO
+
+\subsection{Variantes: \textit{Pooling} de Estados y Ensamble}
+\label{subsec:simplernn_variantes}
+
+% TODO
+
+\newpage
+
+\section{Modelo 2: Red Recurrente con Memoria o Transformer}
+\label{sec:modelo2}
+
+% TODO: Ajustar el título al modelo elegido (LSTM, GRU o Transformer).
+
+\subsection{Arquitectura del Modelo}
+\label{subsec:modelo2_arquitectura}
+
+% TODO
+
+\subsection{Búsqueda de Hiperparámetros}
+\label{subsec:modelo2_busqueda}
+
+% TODO
+
+\subsection{Entrenamiento Final y Curvas de Aprendizaje}
+\label{subsec:modelo2_final}
+
+% TODO
+
+\subsection{Evaluación en el Conjunto de Prueba}
+\label{subsec:modelo2_test}
+
+% TODO
+
+\subsection{Análisis de Errores}
+\label{subsec:modelo2_errores}
+
+% TODO
+
+\newpage
+
+\section{Comparación de Modelos}
+\label{sec:comparacion}
+
+% TODO: MLP (Entrega 1) vs. SimpleRNN vs. Modelo 2 sobre el mismo conjunto de prueba.
+
+\newpage
+
+\section{Demostración de los Modelos (Demo)}
+\label{sec:demo}
+
+% TODO
+
+\newpage
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+% TODO
+
+\newpage
+\section{Material Suplementario}
+\label{sec:material}
+
+% TODO: Enlaces al cuaderno de Google Colab y a la presentación.
+
+\newpage
+
+\section{Declaración de uso de Inteligencia Artificial}
+\label{sec:declaracion_ia}
+
+% TODO
+
+\newpage
+\section{Bibliografía}
+\label{sec:bibliografia}
+
+\begingroup
+\renewcommand{\section}[2]{} % Suprime el encabezado redundante generado por el entorno thebibliography
+\begin{thebibliography}{99}
+
+\bibitem{crowdflower2015airline}
+CrowdFlower, ``Twitter US Airline Sentiment Dataset,'' Kaggle, 2015. [En línea]. Disponible: \url{https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment}.
+
+\bibitem{pang2008opinion}
+B.~Pang and L.~Lee, ``Opinion mining and sentiment analysis,'' \textit{Found. Trends Inf. Retr.}, vol.~2, no.~1--2, pp.~1--135, 2008.
+
+\bibitem{goodfellow2016deep}
+G.~James, D.~Witten, T.~Hastie, R.~Tibshirani, and J.~Taylor,
+\textit{An Introduction to Statistical Learning: With Applications in Python}.
+Cham, Switzerland: Springer, 2023.
+doi: 10.1007/978-3-031-38747-0.
+\bibitem{manning2008ir}
+C.~D. Manning, P.~Raghavan, and H.~Schütze, \textit{Introduction to Information Retrieval}. Cambridge Univ. Press, 2008.
+
+\bibitem{bird2009nlp}
+S.~Bird, E.~Klein, and E.~Loper, \textit{Natural Language Processing with Python}. O'Reilly Media, 2009.
+
+\bibitem{he2009learning}
+H.~He and E.~A. Garcia, ``Learning from imbalanced data,'' \textit{IEEE Trans. Knowl. Data Eng.}, vol.~21, no.~9, pp.~1263--1284, 2009.
+
+\bibitem{frenay2014label}
+B.~Frénay and M.~Verleysen, ``Classification in the presence of label noise: A survey,'' \textit{IEEE Trans. Neural Netw. Learn. Syst.}, vol.~25, no.~5, pp.~845--869, 2014.
+
+\bibitem{sokolova2009systematic}
+M.~Sokolova and G.~Lapalme, ``A systematic analysis of performance measures for classification tasks,'' \textit{Inf. Process. Manage.}, vol.~45, no.~4, pp.~427--437, 2009.
+
+\bibitem{chaves2024neural}
+D.~Chaves, ``Neural Networks: Implementation Strategies and Evaluation (Clase 4: Text Representation I),'' Notas de clase, Escuela de Ingeniería de Sistemas y Computación, Universidad del Valle, 2024.
+
+\bibitem{nltk2024casual}
+NLTK Project, ``nltk.tokenize.casual module --- TweetTokenizer,'' NLTK 3.9 Documentation, 2024. [En línea]. Disponible: \url{https://www.nltk.org/api/nltk.tokenize.casual.html}.
+
+\bibitem{geeksforgeeks2024preprocessing}
+GeeksforGeeks, ``Text Preprocessing for NLP Tasks,'' GeeksforGeeks NLP Tutorials, 2024. [En línea]. Disponible: \url{https://www.geeksforgeeks.org/nlp/text-preprocessing-for-nlp-tasks/}.
+
+\bibitem{geeksforgeeks2024tfidf}
+GeeksforGeeks, ``Understanding TF-IDF (Term Frequency-Inverse Document Frequency),'' GeeksforGeeks Machine Learning Tutorials, 2024. [En línea]. Disponible: \url{https://www.geeksforgeeks.org/machine-learning/understanding-tf-idf-term-frequency-inverse-document-frequency/}.
+
+\bibitem{chaves2026rnn}
+D.~Chaves, ``Recurrent Neural Networks (RNNs) and Backpropagation Through Time,'' Notas de clase, Escuela de Ingeniería de Sistemas y Computación, Universidad del Valle, 2026.
+
+\bibitem{chaves2026rnnimpl}
+D.~Chaves, ``Neural Networks: Implementation Strategies and Evaluation of RNN (Clase 6: Text Representation II),'' Notas de clase, Escuela de Ingeniería de Sistemas y Computación, Universidad del Valle, 2026.
+
+\bibitem{chaves2026lstm}
+D.~Chaves, ``Neural Networks: Long Short-Term Memory (LSTM),'' Notas de clase, Escuela de Ingeniería de Sistemas y Computación, Universidad del Valle, 2026.
+
+\bibitem{chaves2026gru}
+D.~Chaves, ``Neural Networks: Gated Recurrent Units (GRUs),'' Notas de clase, Escuela de Ingeniería de Sistemas y Computación, Universidad del Valle, 2026.
+
+\bibitem{chaves2026attention}
+D.~Chaves, ``Neural Networks: Attention Mechanism and Transformers,'' Notas de clase, Escuela de Ingeniería de Sistemas y Computación, Universidad del Valle, 2026.
+
+\bibitem{elman1990finding}
+J.~L. Elman, ``Finding structure in time,'' \textit{Cognitive Science}, vol.~14, no.~2, pp.~179--211, 1990.
+
+\bibitem{bengio1994learning}
+Y.~Bengio, P.~Simard, and P.~Frasconi, ``Learning long-term dependencies with gradient descent is difficult,'' \textit{IEEE Trans. Neural Netw.}, vol.~5, no.~2, pp.~157--166, 1994.
+
+\bibitem{hochreiter1997lstm}
+S.~Hochreiter and J.~Schmidhuber, ``Long short-term memory,'' \textit{Neural Computation}, vol.~9, no.~8, pp.~1735--1780, 1997.
+
+\bibitem{cho2014gru}
+K.~Cho, B.~van Merriënboer, C.~Gulcehre, D.~Bahdanau, F.~Bougares, H.~Schwenk, and Y.~Bengio, ``Learning phrase representations using RNN encoder-decoder for statistical machine translation,'' in \textit{Proc. EMNLP}, 2014, pp.~1724--1734.
+
+\bibitem{pennington2014glove}
+J.~Pennington, R.~Socher, and C.~D. Manning, ``GloVe: Global vectors for word representation,'' in \textit{Proc. EMNLP}, 2014, pp.~1532--1543.
+
+\bibitem{vaswani2017attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez, Ł.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' in \textit{Advances in Neural Information Processing Systems 30}, 2017, pp.~5998--6008.
+
+\end{thebibliography}
+\endgroup
+
+
+\end{document}
